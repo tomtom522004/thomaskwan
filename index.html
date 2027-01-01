@@ -54,8 +54,10 @@
       text-decoration: none;
     }
 
-    /* Bảo vệ ảnh cơ bản: chặn nhấn giữ lưu ảnh, chọn và kéo ảnh */
+    /* Bảo vệ ảnh: chặn chọn, kéo thả, nhấn giữ trên mobile và tắt pointer-events trực tiếp trên img */
     .protected-media,
+    .media-shield,
+    .lightbox-shield,
     .protected-media img,
     .lightbox-stage img {
       -webkit-touch-callout: none;
@@ -63,6 +65,32 @@
       -moz-user-select: none;
       user-select: none;
       -webkit-user-drag: none;
+    }
+
+    .protected-media img,
+    .lightbox-stage img {
+      pointer-events: none;
+    }
+
+    /* Lớp phủ trong suốt nằm trên cùng để nhận sự kiện click/chạm/vuốt thay cho thẻ img */
+    .media-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: transparent;
+    }
+
+    .lightbox-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: transparent;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    .lightbox-shield.is-dragging {
+      cursor: grabbing;
     }
 
     .wrap {
@@ -273,18 +301,11 @@
     .photo-sheen {
       position: absolute;
       inset: 0;
+      z-index: 2;
       pointer-events: none;
       background: linear-gradient(125deg, rgba(197, 218, 185, 0.08) 0%, transparent 42%, rgba(7, 15, 12, 0.16) 100%);
       opacity: 0;
       transition: opacity 0.55s var(--ease-soft);
-    }
-
-    /* Lớp phủ trong suốt chặn thao tác chuột trực tiếp lên thẻ img nhưng vẫn bấm mở lightbox */
-    .media-shield {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      background: transparent;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -429,7 +450,6 @@
     }
 
     @media (hover: hover) and (pointer: fine) {
-      /* Khi rê chuột vào lưới, ảnh đang xem nổi bật hơn một chút */
       .editorial-gallery:hover .photo-tile:not(:hover) {
         opacity: 0.72;
       }
@@ -575,7 +595,7 @@
         max(14px, env(safe-area-inset-right))
         max(14px, env(safe-area-inset-bottom))
         max(14px, env(safe-area-inset-left));
-      background: rgba(6, 12, 10, 0.94);
+      background: rgba(6, 12, 10, 0.95);
       opacity: 0;
       transition: opacity 0.28s var(--ease-soft);
     }
@@ -591,7 +611,7 @@
       max-height: 100%;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .lightbox-bar {
@@ -601,10 +621,21 @@
       gap: 12px;
     }
 
+    .lightbox-status {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
     .lightbox-counter {
       font-size: 0.88rem;
       letter-spacing: 0.12em;
       color: var(--ink-soft);
+    }
+
+    .lightbox-hint {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
     }
 
     .lightbox-controls {
@@ -652,12 +683,13 @@
     .lightbox-stage {
       position: relative;
       width: 100%;
-      height: calc(100vh - 118px);
-      height: calc(100dvh - 118px);
+      height: calc(100vh - 122px);
+      height: calc(100dvh - 122px);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      touch-action: pan-y;
     }
 
     .lightbox-stage img {
@@ -670,7 +702,12 @@
       background: #070f0c;
       border: 1px solid var(--line);
       border-radius: 4px;
+      will-change: transform, opacity;
       transition: opacity 0.25s ease, transform 0.35s var(--ease-soft);
+    }
+
+    .lightbox-stage img.is-dragging {
+      transition: none;
     }
 
     .lightbox-stage img.is-switching {
@@ -784,6 +821,11 @@
       .lightbox-counter {
         font-size: 0.96rem;
         color: #e4ebe3;
+      }
+
+      .lightbox-hint {
+        font-size: 0.84rem;
+        color: #c7d4c6;
       }
 
       .lb-btn {
@@ -979,7 +1021,10 @@
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to" aria-hidden="true">
     <div class="lightbox-panel">
       <div class="lightbox-bar">
-        <span class="lightbox-counter" id="lightboxCounter">01 / 06</span>
+        <div class="lightbox-status">
+          <span class="lightbox-counter" id="lightboxCounter">01 / 06</span>
+          <span class="lightbox-hint">Vuốt trái / phải để chuyển ảnh</span>
+        </div>
         <div class="lightbox-controls">
           <button type="button" class="lb-btn" id="prevBtn" aria-label="Ảnh trước">←</button>
           <button type="button" class="lb-btn" id="nextBtn" aria-label="Ảnh sau">→</button>
@@ -988,6 +1033,7 @@
       </div>
       <div class="lightbox-stage protected-media" id="lightboxStage">
         <img id="lightboxImg" src="" alt="" draggable="false">
+        <div class="lightbox-shield" id="lightboxShield" aria-hidden="true"></div>
       </div>
     </div>
   </div>
@@ -1003,15 +1049,23 @@
         "anh/anh-06.jpg"
       ];
 
-      // Chặn chuột phải (contextmenu) và kéo thả trực tiếp trên mọi ảnh & khung bảo vệ
+      // Chặn chuột phải (contextmenu) và kéo thả trên ảnh & lớp phủ bảo vệ
       document.addEventListener("contextmenu", function (event) {
-        if (event.target.closest(".protected-media") || event.target.tagName === "IMG") {
+        if (
+          event.target.closest(".protected-media") ||
+          event.target.classList.contains("media-shield") ||
+          event.target.classList.contains("lightbox-shield") ||
+          event.target.tagName === "IMG"
+        ) {
           event.preventDefault();
         }
       });
 
       document.addEventListener("dragstart", function (event) {
-        if (event.target.closest(".protected-media") || event.target.tagName === "IMG") {
+        if (
+          event.target.closest(".protected-media") ||
+          event.target.tagName === "IMG"
+        ) {
           event.preventDefault();
         }
       });
@@ -1042,6 +1096,7 @@
       const triggers = document.querySelectorAll(".js-open-lightbox");
       const lightbox = document.getElementById("lightbox");
       const lightboxStage = document.getElementById("lightboxStage");
+      const lightboxShield = document.getElementById("lightboxShield");
       const lightboxImg = document.getElementById("lightboxImg");
       const lightboxCounter = document.getElementById("lightboxCounter");
       const prevBtn = document.getElementById("prevBtn");
@@ -1051,20 +1106,48 @@
       let currentIndex = 0;
       let lastTrigger = null;
 
+      // Trạng thái vuốt (swipe) trên điện thoại và kéo chuột trên máy tính
+      let isPointerDown = false;
+      let activePointerId = null;
+      let startX = 0;
+      let startY = 0;
+      let deltaX = 0;
+      let isHorizontalSwipe = false;
+      let ignoreNextClick = false;
+      const SWIPE_THRESHOLD = 48;
+
       function formatCounter(index) {
         const current = String(index + 1).padStart(2, "0");
         const total = String(photos.length).padStart(2, "0");
         return current + " / " + total;
       }
 
-      function showPhoto(index, animate) {
+      function resetImageTransform() {
+        lightboxImg.classList.remove("is-dragging");
+        lightboxShield.classList.remove("is-dragging");
+        lightboxImg.style.transform = "";
+        lightboxImg.style.opacity = "";
+      }
+
+      function showPhoto(index, animate, slideDir) {
         currentIndex = (index + photos.length) % photos.length;
         lightboxCounter.textContent = formatCounter(currentIndex);
+        resetImageTransform();
+
         if (animate && !reduceMotion) {
           lightboxImg.classList.add("is-switching");
+          if (slideDir) {
+            lightboxImg.style.transform = "translateX(" + (slideDir > 0 ? "-24px" : "24px") + ") scale(0.985)";
+          }
           window.setTimeout(function () {
             lightboxImg.setAttribute("src", photos[currentIndex]);
-            lightboxImg.classList.remove("is-switching");
+            lightboxImg.style.transform = slideDir
+              ? "translateX(" + (slideDir > 0 ? "24px" : "-24px") + ") scale(0.985)"
+              : "";
+            requestAnimationFrame(function () {
+              lightboxImg.classList.remove("is-switching");
+              lightboxImg.style.transform = "";
+            });
           }, 120);
         } else {
           lightboxImg.setAttribute("src", photos[currentIndex]);
@@ -1073,7 +1156,7 @@
 
       function openLightbox(index, triggerEl) {
         lastTrigger = triggerEl || null;
-        showPhoto(index, false);
+        showPhoto(index, false, 0);
         lightbox.classList.add("is-open");
         lightbox.setAttribute("aria-hidden", "false");
         document.body.classList.add("modal-open");
@@ -1081,6 +1164,7 @@
       }
 
       function closeLightbox() {
+        resetImageTransform();
         lightbox.classList.remove("is-open");
         lightbox.setAttribute("aria-hidden", "true");
         document.body.classList.remove("modal-open");
@@ -1099,17 +1183,86 @@
       });
 
       prevBtn.addEventListener("click", function () {
-        showPhoto(currentIndex - 1, true);
+        showPhoto(currentIndex - 1, true, -1);
       });
 
       nextBtn.addEventListener("click", function () {
-        showPhoto(currentIndex + 1, true);
+        showPhoto(currentIndex + 1, true, 1);
       });
 
       closeBtn.addEventListener("click", closeLightbox);
 
+      // Vuốt bằng Pointer Events (hỗ trợ cả cảm ứng điện thoại và kéo chuột máy tính)
+      lightboxShield.addEventListener("pointerdown", function (event) {
+        if (!lightbox.classList.contains("is-open")) return;
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        isPointerDown = true;
+        activePointerId = event.pointerId;
+        startX = event.clientX;
+        startY = event.clientY;
+        deltaX = 0;
+        isHorizontalSwipe = false;
+        ignoreNextClick = false;
+        lightboxImg.classList.add("is-dragging");
+        lightboxShield.classList.add("is-dragging");
+        if (lightboxShield.setPointerCapture) {
+          try {
+            lightboxShield.setPointerCapture(event.pointerId);
+          } catch (e) {}
+        }
+      });
+
+      lightboxShield.addEventListener("pointermove", function (event) {
+        if (!isPointerDown || event.pointerId !== activePointerId) return;
+        const dx = event.clientX - startX;
+        const dy = event.clientY - startY;
+
+        if (!isHorizontalSwipe && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+          isHorizontalSwipe = true;
+        }
+
+        if (isHorizontalSwipe) {
+          deltaX = dx;
+          ignoreNextClick = true;
+          if (!reduceMotion) {
+            const clamped = Math.max(-180, Math.min(180, dx));
+            const fade = Math.max(0.55, 1 - Math.abs(clamped) / 360);
+            lightboxImg.style.transform = "translateX(" + clamped + "px)";
+            lightboxImg.style.opacity = String(fade);
+          }
+        }
+      });
+
+      function finishPointer(event) {
+        if (!isPointerDown || (activePointerId !== null && event.pointerId !== activePointerId)) return;
+        isPointerDown = false;
+        const finalDeltaX = deltaX;
+        const wasSwipe = isHorizontalSwipe;
+        activePointerId = null;
+        deltaX = 0;
+        isHorizontalSwipe = false;
+
+        if (wasSwipe && Math.abs(finalDeltaX) >= SWIPE_THRESHOLD) {
+          if (finalDeltaX < 0) {
+            showPhoto(currentIndex + 1, true, 1);
+          } else {
+            showPhoto(currentIndex - 1, true, -1);
+          }
+        } else {
+          resetImageTransform();
+        }
+      }
+
+      lightboxShield.addEventListener("pointerup", finishPointer);
+      lightboxShield.addEventListener("pointercancel", finishPointer);
+
+      // Chạm nền tối bên ngoài để đóng (không đóng nếu vừa vuốt đổi ảnh)
       lightbox.addEventListener("click", function (event) {
-        if (event.target === lightbox || event.target === lightboxStage) {
+        if (ignoreNextClick) {
+          ignoreNextClick = false;
+          return;
+        }
+        if (event.target === lightbox || event.target === lightboxStage || event.target === lightboxShield) {
           closeLightbox();
         }
       });
@@ -1119,9 +1272,9 @@
         if (event.key === "Escape") {
           closeLightbox();
         } else if (event.key === "ArrowLeft") {
-          showPhoto(currentIndex - 1, true);
+          showPhoto(currentIndex - 1, true, -1);
         } else if (event.key === "ArrowRight") {
-          showPhoto(currentIndex + 1, true);
+          showPhoto(currentIndex + 1, true, 1);
         }
       });
     })();
