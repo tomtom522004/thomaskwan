@@ -9,17 +9,17 @@
       --forest-deep: #0b1612;
       --forest-base: #10201a;
       --forest-soft: #172b23;
-      --forest-card: rgba(255, 255, 255, 0.03);
       --line: rgba(232, 238, 230, 0.13);
-      --line-strong: rgba(214, 226, 211, 0.28);
+      --line-strong: rgba(214, 226, 211, 0.3);
       --ink: #eef2ea;
-      --ink-soft: #b8c4b8;
-      --ink-muted: #8c9c8e;
+      --ink-soft: #c0ccc0;
+      --ink-muted: #93a395;
       --moss: #a8c2a0;
       --moss-bright: #c5dab9;
       --moss-ink: #0e1c16;
       --focus: #cfe3c4;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     * {
@@ -54,9 +54,20 @@
       text-decoration: none;
     }
 
+    /* Bảo vệ ảnh cơ bản: chặn nhấn giữ lưu ảnh, chọn và kéo ảnh */
+    .protected-media,
+    .protected-media img,
+    .lightbox-stage img {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
     .wrap {
       width: 100%;
-      max-width: 1180px;
+      max-width: 1200px;
       margin: 0 auto;
       padding-left: max(20px, env(safe-area-inset-left));
       padding-right: max(20px, env(safe-area-inset-right));
@@ -93,7 +104,7 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 22px;
     }
 
     .nav-links a {
@@ -101,7 +112,7 @@
       color: var(--ink-soft);
       padding: 8px 0;
       position: relative;
-      transition: color 0.2s ease;
+      transition: color 0.25s ease;
     }
 
     .nav-links a::after {
@@ -114,7 +125,7 @@
       background: var(--moss);
       transform: scaleX(0);
       transform-origin: left;
-      transition: transform 0.25s var(--ease);
+      transition: transform 0.28s var(--ease);
     }
 
     .nav-links a:hover,
@@ -130,13 +141,13 @@
 
     /* 1. Phần mở đầu (Hero) */
     .hero {
-      padding: clamp(56px, 9vw, 112px) 0 clamp(44px, 7vw, 84px);
+      padding: clamp(52px, 8vw, 108px) 0 clamp(44px, 7vw, 84px);
     }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: clamp(28px, 5vw, 64px);
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: clamp(28px, 5vw, 68px);
       align-items: center;
     }
 
@@ -185,7 +196,7 @@
       font-size: 0.95rem;
       font-weight: 600;
       letter-spacing: 0.01em;
-      transition: transform 0.2s var(--ease), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      transition: transform 0.25s var(--ease), background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
     }
 
     .btn-primary {
@@ -196,7 +207,7 @@
 
     .btn-primary:hover {
       background: #dcead3;
-      transform: translateY(-1px);
+      transform: translateY(-2px);
     }
 
     .btn-ghost {
@@ -208,6 +219,7 @@
     .btn-ghost:hover {
       background: rgba(255, 255, 255, 0.05);
       border-color: var(--moss);
+      transform: translateY(-1px);
     }
 
     .btn-primary:focus-visible,
@@ -227,13 +239,14 @@
       margin: 0;
       border: none;
       background: transparent;
-      cursor: pointer;
+      cursor: zoom-in;
       position: relative;
       border-radius: 6px;
       overflow: hidden;
     }
 
     .hero-photo-frame {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -241,7 +254,9 @@
       background: rgba(7, 15, 12, 0.72);
       border: 1px solid var(--line);
       border-radius: 6px;
-      padding: clamp(8px, 1.5vw, 14px);
+      padding: clamp(8px, 1.4vw, 14px);
+      overflow: hidden;
+      transition: border-color 0.45s var(--ease-soft), box-shadow 0.55s var(--ease-soft);
     }
 
     .hero-photo-frame img {
@@ -251,12 +266,40 @@
       height: auto;
       object-fit: contain;
       object-position: center;
-      transition: transform 0.6s var(--ease);
+      transition: transform 0.85s var(--ease-soft), filter 0.65s var(--ease-soft);
+    }
+
+    /* Lớp ánh sáng trượt tinh tế khi hover */
+    .photo-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(125deg, rgba(197, 218, 185, 0.08) 0%, transparent 42%, rgba(7, 15, 12, 0.16) 100%);
+      opacity: 0;
+      transition: opacity 0.55s var(--ease-soft);
+    }
+
+    /* Lớp phủ trong suốt chặn thao tác chuột trực tiếp lên thẻ img nhưng vẫn bấm mở lightbox */
+    .media-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: transparent;
     }
 
     @media (hover: hover) and (pointer: fine) {
+      .hero-photo-btn:hover .hero-photo-frame {
+        border-color: var(--line-strong);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
+      }
+
       .hero-photo-btn:hover .hero-photo-frame img {
-        transform: scale(1.02);
+        transform: scale(1.03);
+        filter: brightness(1.04) contrast(1.02);
+      }
+
+      .hero-photo-btn:hover .photo-sheen {
+        opacity: 1;
       }
     }
 
@@ -273,7 +316,7 @@
       background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
     }
 
-    /* 2. Gallery nổi bật */
+    /* 2. Gallery tinh tế kiểu sách ảnh nghệ thuật */
     .gallery-section {
       padding: clamp(56px, 8vw, 96px) 0;
     }
@@ -284,7 +327,7 @@
       justify-content: space-between;
       gap: 20px;
       flex-wrap: wrap;
-      margin-bottom: clamp(28px, 4vw, 44px);
+      margin-bottom: clamp(28px, 4vw, 48px);
     }
 
     .section-head h2 {
@@ -298,16 +341,16 @@
 
     .section-note {
       margin: 0;
-      max-width: 38ch;
+      max-width: 40ch;
       font-size: 0.94rem;
       color: var(--ink-muted);
     }
 
-    /* Nhịp biên tập bất đối xứng nhưng thoáng, không đóng hộp slide */
+    /* Lưới bất đối xứng nhịp thoáng, khi hover các ô không liên quan dịu nhẹ */
     .editorial-gallery {
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: clamp(16px, 2.4vw, 28px);
+      gap: clamp(18px, 2.4vw, 30px);
       align-items: start;
     }
 
@@ -318,17 +361,18 @@
       margin: 0;
       border: none;
       background: transparent;
-      cursor: pointer;
+      cursor: zoom-in;
       text-align: left;
       color: inherit;
       opacity: 1;
       transform: translateY(0);
+      transition: opacity 0.45s var(--ease-soft), transform 0.5s var(--ease-soft);
     }
 
     .js-reveal .photo-tile {
       opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+      transform: translateY(24px);
+      transition: opacity 0.75s var(--ease-soft), transform 0.75s var(--ease-soft);
     }
 
     .js-reveal .photo-tile.is-visible {
@@ -337,16 +381,22 @@
     }
 
     .photo-stage {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       width: 100%;
       aspect-ratio: 3 / 4;
-      background: rgba(7, 15, 12, 0.56);
+      background: rgba(7, 15, 12, 0.58);
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
-      padding: clamp(6px, 1.2vw, 12px);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
+      padding: clamp(6px, 1.1vw, 12px);
+      overflow: hidden;
+      transition:
+        background-color 0.4s var(--ease-soft),
+        border-color 0.4s var(--ease-soft),
+        box-shadow 0.55s var(--ease-soft),
+        transform 0.55s var(--ease-soft);
     }
 
     .photo-stage img {
@@ -355,17 +405,58 @@
       height: 100%;
       object-fit: contain;
       object-position: center;
-      transition: transform 0.5s var(--ease);
+      will-change: transform;
+      transition: transform 0.9s var(--ease-soft), filter 0.55s var(--ease-soft);
+    }
+
+    .tile-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+      transition: color 0.35s ease;
+    }
+
+    .tile-zoom-hint {
+      opacity: 0;
+      transform: translateX(-6px);
+      letter-spacing: 0.08em;
+      color: var(--moss-bright);
+      transition: opacity 0.35s var(--ease-soft), transform 0.35s var(--ease-soft);
     }
 
     @media (hover: hover) and (pointer: fine) {
+      /* Khi rê chuột vào lưới, ảnh đang xem nổi bật hơn một chút */
+      .editorial-gallery:hover .photo-tile:not(:hover) {
+        opacity: 0.72;
+      }
+
       .photo-tile:hover .photo-stage {
-        background: rgba(20, 38, 31, 0.72);
+        background: rgba(18, 36, 29, 0.78);
         border-color: var(--line-strong);
+        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.34);
+        transform: translateY(-4px);
       }
 
       .photo-tile:hover .photo-stage img {
-        transform: scale(1.018);
+        transform: scale(1.038);
+        filter: brightness(1.05) contrast(1.02);
+      }
+
+      .photo-tile:hover .photo-sheen {
+        opacity: 1;
+      }
+
+      .photo-tile:hover .tile-meta {
+        color: var(--ink-soft);
+      }
+
+      .photo-tile:hover .tile-zoom-hint {
+        opacity: 1;
+        transform: translateX(0);
       }
     }
 
@@ -374,25 +465,24 @@
       outline-offset: 4px;
     }
 
-    .tile-index {
-      display: block;
-      margin-top: 10px;
-      font-size: 0.76rem;
-      letter-spacing: 0.14em;
-      color: var(--ink-muted);
+    .photo-tile:focus-visible .tile-zoom-hint {
+      opacity: 1;
+      transform: translateX(0);
     }
 
+    /* Nhịp sắp xếp 6 ảnh tinh tế, giữ không gian thở */
     .tile-1 {
       grid-column: span 7;
     }
 
     .tile-2 {
       grid-column: span 5;
-      margin-top: 28px;
+      margin-top: 36px;
     }
 
     .tile-3 {
       grid-column: span 4;
+      margin-top: 12px;
     }
 
     .tile-4 {
@@ -405,25 +495,7 @@
 
     .tile-6 {
       grid-column: span 6;
-      margin-top: 24px;
-    }
-
-    .tile-7 {
-      grid-column: span 5;
-    }
-
-    .tile-8 {
-      grid-column: span 7;
       margin-top: 28px;
-    }
-
-    .tile-9 {
-      grid-column: span 6;
-      margin-top: 20px;
-    }
-
-    .tile-10 {
-      grid-column: span 6;
     }
 
     /* 3. Phần câu chuyện */
@@ -483,6 +555,7 @@
     .back-top {
       color: var(--ink-soft);
       padding: 8px 0;
+      transition: color 0.2s ease;
     }
 
     .back-top:hover {
@@ -503,10 +576,13 @@
         max(14px, env(safe-area-inset-bottom))
         max(14px, env(safe-area-inset-left));
       background: rgba(6, 12, 10, 0.94);
+      opacity: 0;
+      transition: opacity 0.28s var(--ease-soft);
     }
 
     .lightbox.is-open {
       display: flex;
+      opacity: 1;
     }
 
     .lightbox-panel {
@@ -549,12 +625,13 @@
       font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 0.18s ease, border-color 0.18s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
     }
 
     .lb-btn:hover {
       background: rgba(34, 62, 49, 0.95);
       border-color: var(--moss);
+      transform: translateY(-1px);
     }
 
     .lb-btn-close {
@@ -573,6 +650,7 @@
     }
 
     .lightbox-stage {
+      position: relative;
       width: 100%;
       height: calc(100vh - 118px);
       height: calc(100dvh - 118px);
@@ -592,6 +670,12 @@
       background: #070f0c;
       border: 1px solid var(--line);
       border-radius: 4px;
+      transition: opacity 0.25s ease, transform 0.35s var(--ease-soft);
+    }
+
+    .lightbox-stage img.is-switching {
+      opacity: 0;
+      transform: scale(0.985);
     }
 
     /* Responsive */
@@ -609,11 +693,7 @@
       .tile-3,
       .tile-4,
       .tile-5,
-      .tile-6,
-      .tile-7,
-      .tile-8,
-      .tile-9,
-      .tile-10 {
+      .tile-6 {
         grid-column: span 6;
         margin-top: 0;
       }
@@ -678,18 +758,18 @@
       .tile-3,
       .tile-4,
       .tile-5,
-      .tile-6,
-      .tile-7,
-      .tile-8,
-      .tile-9,
-      .tile-10 {
+      .tile-6 {
         grid-column: span 1;
         margin-top: 0;
       }
 
-      .tile-index {
-        font-size: 0.9rem;
+      .tile-meta {
+        font-size: 0.92rem;
         color: #d6dfd5;
+      }
+
+      .tile-zoom-hint {
+        display: none;
       }
 
       footer {
@@ -717,17 +797,22 @@
         scroll-behavior: auto;
       }
 
-      .js-reveal .photo-tile {
-        opacity: 1;
-        transform: none;
-        transition: none;
-      }
-
+      .js-reveal .photo-tile,
+      .photo-tile,
+      .photo-stage,
       .photo-stage img,
+      .hero-photo-frame,
       .hero-photo-frame img,
+      .photo-sheen,
+      .tile-meta,
+      .tile-zoom-hint,
       .btn-primary,
       .btn-ghost,
-      .lb-btn {
+      .lb-btn,
+      .lightbox,
+      .lightbox-stage img {
+        opacity: 1;
+        transform: none;
         transition: none;
       }
     }
@@ -752,7 +837,7 @@
           <p class="eyebrow">Bộ sưu tập ảnh</p>
           <h1>Ảnh của Tom</h1>
           <p class="hero-copy">
-            Một không gian tĩnh lặng để xem lại mười khung hình nguyên vẹn, giữ đúng tỉ lệ gốc và không bị chi phối bởi trang trí thừa.
+            Một không gian tĩnh lặng để xem lại sáu khung hình nguyên vẹn, giữ đúng tỉ lệ gốc và không bị chi phối bởi trang trí thừa.
           </p>
           <div class="hero-actions">
             <a class="btn-primary" href="#gallery">Xem bộ ảnh</a>
@@ -761,9 +846,11 @@
         </div>
 
         <figure class="hero-visual">
-          <button type="button" class="hero-photo-btn js-open-lightbox" data-index="0" aria-label="Mở ảnh 1 ở chế độ phóng to">
+          <button type="button" class="hero-photo-btn protected-media js-open-lightbox" data-index="0" aria-label="Mở ảnh 1 ở chế độ phóng to">
             <span class="hero-photo-frame">
-              <img src="anh/anh-01.jpg" alt="" loading="eager">
+              <img src="anh/anh-01.jpg" alt="" loading="eager" draggable="false">
+              <span class="photo-sheen" aria-hidden="true"></span>
+              <span class="media-shield" aria-hidden="true"></span>
             </span>
           </button>
         </figure>
@@ -781,74 +868,76 @@
         </div>
 
         <div class="editorial-gallery">
-          <button type="button" class="photo-tile tile-1 js-open-lightbox" data-index="0" aria-label="Mở ảnh 1 ở chế độ phóng to">
+          <button type="button" class="photo-tile tile-1 protected-media js-open-lightbox" data-index="0" aria-label="Mở ảnh 1 ở chế độ phóng to">
             <span class="photo-stage">
-              <img src="anh/anh-01.jpg" alt="" loading="lazy">
+              <img src="anh/anh-01.jpg" alt="" loading="lazy" draggable="false">
+              <span class="photo-sheen" aria-hidden="true"></span>
+              <span class="media-shield" aria-hidden="true"></span>
             </span>
-            <span class="tile-index">01 / 10</span>
+            <span class="tile-meta">
+              <span>01 / 06</span>
+              <span class="tile-zoom-hint">Xem lớn →</span>
+            </span>
           </button>
 
-          <button type="button" class="photo-tile tile-2 js-open-lightbox" data-index="1" aria-label="Mở ảnh 2 ở chế độ phóng to">
+          <button type="button" class="photo-tile tile-2 protected-media js-open-lightbox" data-index="1" aria-label="Mở ảnh 2 ở chế độ phóng to">
             <span class="photo-stage">
-              <img src="anh/anh-02.jpg" alt="" loading="lazy">
+              <img src="anh/anh-02.jpg" alt="" loading="lazy" draggable="false">
+              <span class="photo-sheen" aria-hidden="true"></span>
+              <span class="media-shield" aria-hidden="true"></span>
             </span>
-            <span class="tile-index">02 / 10</span>
+            <span class="tile-meta">
+              <span>02 / 06</span>
+              <span class="tile-zoom-hint">Xem lớn →</span>
+            </span>
           </button>
 
-          <button type="button" class="photo-tile tile-3 js-open-lightbox" data-index="2" aria-label="Mở ảnh 3 ở chế độ phóng to">
+          <button type="button" class="photo-tile tile-3 protected-media js-open-lightbox" data-index="2" aria-label="Mở ảnh 3 ở chế độ phóng to">
             <span class="photo-stage">
-              <img src="anh/anh-03.jpg" alt="" loading="lazy">
+              <img src="anh/anh-03.jpg" alt="" loading="lazy" draggable="false">
+              <span class="photo-sheen" aria-hidden="true"></span>
+              <span class="media-shield" aria-hidden="true"></span>
             </span>
-            <span class="tile-index">03 / 10</span>
+            <span class="tile-meta">
+              <span>03 / 06</span>
+              <span class="tile-zoom-hint">Xem lớn →</span>
+            </span>
           </button>
 
-          <button type="button" class="photo-tile tile-4 js-open-lightbox" data-index="3" aria-label="Mở ảnh 4 ở chế độ phóng to">
+          <button type="button" class="photo-tile tile-4 protected-media js-open-lightbox" data-index="3" aria-label="Mở ảnh 4 ở chế độ phóng to">
             <span class="photo-stage">
-              <img src="anh/anh-04.jpg" alt="" loading="lazy">
+              <img src="anh/anh-04.jpg" alt="" loading="lazy" draggable="false">
+              <span class="photo-sheen" aria-hidden="true"></span>
+              <span class="media-shield" aria-hidden="true"></span>
             </span>
-            <span class="tile-index">04 / 10</span>
+            <span class="tile-meta">
+              <span>04 / 06</span>
+              <span class="tile-zoom-hint">Xem lớn →</span>
+            </span>
           </button>
 
-          <button type="button" class="photo-tile tile-5 js-open-lightbox" data-index="4" aria-label="Mở ảnh 5 ở chế độ phóng to">
+          <button type="button" class="photo-tile tile-5 protected-media js-open-lightbox" data-index="4" aria-label="Mở ảnh 5 ở chế độ phóng to">
             <span class="photo-stage">
-              <img src="anh/anh-05.jpg" alt="" loading="lazy">
+              <img src="anh/anh-05.jpg" alt="" loading="lazy" draggable="false">
+              <span class="photo-sheen" aria-hidden="true"></span>
+              <span class="media-shield" aria-hidden="true"></span>
             </span>
-            <span class="tile-index">05 / 10</span>
+            <span class="tile-meta">
+              <span>05 / 06</span>
+              <span class="tile-zoom-hint">Xem lớn →</span>
+            </span>
           </button>
 
-          <button type="button" class="photo-tile tile-6 js-open-lightbox" data-index="5" aria-label="Mở ảnh 6 ở chế độ phóng to">
+          <button type="button" class="photo-tile tile-6 protected-media js-open-lightbox" data-index="5" aria-label="Mở ảnh 6 ở chế độ phóng to">
             <span class="photo-stage">
-              <img src="anh/anh-06.jpg" alt="" loading="lazy">
+              <img src="anh/anh-06.jpg" alt="" loading="lazy" draggable="false">
+              <span class="photo-sheen" aria-hidden="true"></span>
+              <span class="media-shield" aria-hidden="true"></span>
             </span>
-            <span class="tile-index">06 / 10</span>
-          </button>
-
-          <button type="button" class="photo-tile tile-7 js-open-lightbox" data-index="6" aria-label="Mở ảnh 7 ở chế độ phóng to">
-            <span class="photo-stage">
-              <img src="anh/anh-07.jpg" alt="" loading="lazy">
+            <span class="tile-meta">
+              <span>06 / 06</span>
+              <span class="tile-zoom-hint">Xem lớn →</span>
             </span>
-            <span class="tile-index">07 / 10</span>
-          </button>
-
-          <button type="button" class="photo-tile tile-8 js-open-lightbox" data-index="7" aria-label="Mở ảnh 8 ở chế độ phóng to">
-            <span class="photo-stage">
-              <img src="anh/anh-08.jpg" alt="" loading="lazy">
-            </span>
-            <span class="tile-index">08 / 10</span>
-          </button>
-
-          <button type="button" class="photo-tile tile-9 js-open-lightbox" data-index="8" aria-label="Mở ảnh 9 ở chế độ phóng to">
-            <span class="photo-stage">
-              <img src="anh/anh-09.jpg" alt="" loading="lazy">
-            </span>
-            <span class="tile-index">09 / 10</span>
-          </button>
-
-          <button type="button" class="photo-tile tile-10 js-open-lightbox" data-index="9" aria-label="Mở ảnh 10 ở chế độ phóng to">
-            <span class="photo-stage">
-              <img src="anh/anh-10.jpg" alt="" loading="lazy">
-            </span>
-            <span class="tile-index">10 / 10</span>
           </button>
         </div>
       </div>
@@ -890,15 +979,15 @@
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to" aria-hidden="true">
     <div class="lightbox-panel">
       <div class="lightbox-bar">
-        <span class="lightbox-counter" id="lightboxCounter">01 / 10</span>
+        <span class="lightbox-counter" id="lightboxCounter">01 / 06</span>
         <div class="lightbox-controls">
           <button type="button" class="lb-btn" id="prevBtn" aria-label="Ảnh trước">←</button>
           <button type="button" class="lb-btn" id="nextBtn" aria-label="Ảnh sau">→</button>
           <button type="button" class="lb-btn lb-btn-close" id="closeBtn" aria-label="Đóng">Đóng ×</button>
         </div>
       </div>
-      <div class="lightbox-stage" id="lightboxStage">
-        <img id="lightboxImg" src="" alt="">
+      <div class="lightbox-stage protected-media" id="lightboxStage">
+        <img id="lightboxImg" src="" alt="" draggable="false">
       </div>
     </div>
   </div>
@@ -911,12 +1000,21 @@
         "anh/anh-03.jpg",
         "anh/anh-04.jpg",
         "anh/anh-05.jpg",
-        "anh/anh-06.jpg",
-        "anh/anh-07.jpg",
-        "anh/anh-08.jpg",
-        "anh/anh-09.jpg",
-        "anh/anh-10.jpg"
+        "anh/anh-06.jpg"
       ];
+
+      // Chặn chuột phải (contextmenu) và kéo thả trực tiếp trên mọi ảnh & khung bảo vệ
+      document.addEventListener("contextmenu", function (event) {
+        if (event.target.closest(".protected-media") || event.target.tagName === "IMG") {
+          event.preventDefault();
+        }
+      });
+
+      document.addEventListener("dragstart", function (event) {
+        if (event.target.closest(".protected-media") || event.target.tagName === "IMG") {
+          event.preventDefault();
+        }
+      });
 
       const tiles = document.querySelectorAll(".photo-tile");
       const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -959,15 +1057,23 @@
         return current + " / " + total;
       }
 
-      function showPhoto(index) {
+      function showPhoto(index, animate) {
         currentIndex = (index + photos.length) % photos.length;
-        lightboxImg.setAttribute("src", photos[currentIndex]);
         lightboxCounter.textContent = formatCounter(currentIndex);
+        if (animate && !reduceMotion) {
+          lightboxImg.classList.add("is-switching");
+          window.setTimeout(function () {
+            lightboxImg.setAttribute("src", photos[currentIndex]);
+            lightboxImg.classList.remove("is-switching");
+          }, 120);
+        } else {
+          lightboxImg.setAttribute("src", photos[currentIndex]);
+        }
       }
 
       function openLightbox(index, triggerEl) {
         lastTrigger = triggerEl || null;
-        showPhoto(index);
+        showPhoto(index, false);
         lightbox.classList.add("is-open");
         lightbox.setAttribute("aria-hidden", "false");
         document.body.classList.add("modal-open");
@@ -993,11 +1099,11 @@
       });
 
       prevBtn.addEventListener("click", function () {
-        showPhoto(currentIndex - 1);
+        showPhoto(currentIndex - 1, true);
       });
 
       nextBtn.addEventListener("click", function () {
-        showPhoto(currentIndex + 1);
+        showPhoto(currentIndex + 1, true);
       });
 
       closeBtn.addEventListener("click", closeLightbox);
@@ -1013,9 +1119,9 @@
         if (event.key === "Escape") {
           closeLightbox();
         } else if (event.key === "ArrowLeft") {
-          showPhoto(currentIndex - 1);
+          showPhoto(currentIndex - 1, true);
         } else if (event.key === "ArrowRight") {
-          showPhoto(currentIndex + 1);
+          showPhoto(currentIndex + 1, true);
         }
       });
     })();
