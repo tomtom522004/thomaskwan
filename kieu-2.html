@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Ảnh của Tom</title>
+  <style>
+    :root {
+      --paper: #f7f4ee;
+      --card: #fffdf9;
+      --ink: #171717;
+      --rule: #1d1d1d;
+      --accent: #b83b2a;
+      --stage: #efebe2;
+      --focus: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding:
+        max(24px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(48px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+    }
+
+    header {
+      margin-bottom: 26px;
+      padding: 12px 0 18px;
+      border-top: 3px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 5.2vw, 3.6rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .issue-mark {
+      width: 44px;
+      height: 6px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* Lưới tạp chí bất đối xứng 12 cột */
+    .magazine-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-auto-rows: minmax(170px, auto);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .photo-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      min-height: 210px;
+      margin: 0;
+      padding: 12px;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      background: var(--card);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .photo-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--rule);
+      border-color: var(--accent);
+    }
+
+    .photo-card:active {
+      transform: translate(0, 0);
+      box-shadow: 2px 2px 0 var(--rule);
+    }
+
+    .photo-card:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .photo-card img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      background: var(--stage);
+    }
+
+    .item-1 {
+      grid-column: span 8;
+      grid-row: span 2;
+      aspect-ratio: 16 / 10;
+    }
+
+    .item-2 {
+      grid-column: span 4;
+      grid-row: span 1;
+      aspect-ratio: 4 / 3;
+    }
+
+    .item-3 {
+      grid-column: span 4;
+      grid-row: span 1;
+      aspect-ratio: 4 / 3;
+    }
+
+    .item-4 {
+      grid-column: span 5;
+      grid-row: span 1;
+      aspect-ratio: 4 / 3;
+    }
+
+    .item-5 {
+      grid-column: span 7;
+      grid-row: span 2;
+      aspect-ratio: 16 / 10;
+    }
+
+    .item-6 {
+      grid-column: span 5;
+      grid-row: span 1;
+      aspect-ratio: 4 / 3;
+    }
+
+    @media (max-width: 860px) {
+      .magazine-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: auto;
+        gap: 12px;
+      }
+
+      .item-1,
+      .item-5 {
+        grid-column: span 2;
+        grid-row: span 1;
+        aspect-ratio: 16 / 10;
+      }
+
+      .item-2,
+      .item-3,
+      .item-4,
+      .item-6 {
+        grid-column: span 1;
+        grid-row: span 1;
+        aspect-ratio: 4 / 3;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .magazine-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .item-1,
+      .item-2,
+      .item-3,
+      .item-4,
+      .item-5,
+      .item-6 {
+        grid-column: span 1;
+        aspect-ratio: 4 / 3;
+        min-height: 200px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .photo-card {
+        transition: none;
+      }
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+      background: rgba(20, 20, 20, 0.92);
+    }
+
+    .lightbox.is-open {
+      display: flex;
+    }
+
+    .lightbox-panel {
+      width: 100%;
+      max-width: 1040px;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lightbox-toolbar {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .close-btn {
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0 20px;
+      border: 2px solid var(--paper);
+      border-radius: 2px;
+      background: var(--accent);
+      color: #ffffff;
+      font: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .close-btn:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .lightbox-stage {
+      width: 100%;
+      height: calc(100vh - 110px);
+      height: calc(100dvh - 110px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .lightbox-stage img {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      background: var(--paper);
+      padding: 8px;
+      border: 2px solid var(--rule);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Ảnh của Tom</h1>
+      <span class="issue-mark" aria-hidden="true"></span>
+    </header>
+
+    <section class="magazine-grid" aria-label="Ảnh của Tom">
+      <button type="button" class="photo-card item-1" data-src="anh/anh-01.jpg" aria-label="Mở ảnh">
+        <img src="anh/anh-01.jpg" alt="" loading="eager">
+      </button>
+
+      <button type="button" class="photo-card item-2" data-src="anh/anh-02.jpg" aria-label="Mở ảnh">
+        <img src="anh/anh-02.jpg" alt="" loading="lazy">
+      </button>
+
+      <button type="button" class="photo-card item-3" data-src="anh/anh-03.jpg" aria-label="Mở ảnh">
+        <img src="anh/anh-03.jpg" alt="" loading="lazy">
+      </button>
+
+      <button type="button" class="photo-card item-4" data-src="anh/anh-04.jpg" aria-label="Mở ảnh">
+        <img src="anh/anh-04.jpg" alt="" loading="lazy">
+      </button>
+
+      <button type="button" class="photo-card item-5" data-src="anh/anh-05.jpg" aria-label="Mở ảnh">
+        <img src="anh/anh-05.jpg" alt="" loading="lazy">
+      </button>
+
+      <button type="button" class="photo-card item-6" data-src="anh/anh-06.jpg" aria-label="Mở ảnh">
+        <img src="anh/anh-06.jpg" alt="" loading="lazy">
+      </button>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to" aria-hidden="true">
+    <div class="lightbox-panel">
+      <div class="lightbox-toolbar">
+        <button type="button" class="close-btn" id="closeBtn" aria-label="Đóng">Đóng ×</button>
+      </div>
+      <div class="lightbox-stage" id="lightboxStage">
+        <img id="lightboxImg" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const cards = document.querySelectorAll(".photo-card");
+      const lightbox = document.getElementById("lightbox");
+      const lightboxStage = document.getElementById("lightboxStage");
+      const lightboxImg = document.getElementById("lightboxImg");
+      const closeBtn = document.getElementById("closeBtn");
+      let lastTrigger = null;
+
+      function openLightbox(card) {
+        const src = card.getAttribute("data-src");
+        if (!src) return;
+        lastTrigger = card;
+        lightboxImg.setAttribute("src", src);
+        lightbox.classList.add("is-open");
+        lightbox.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
+        closeBtn.focus();
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove("is-open");
+        lightbox.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-open");
+        lightboxImg.setAttribute("src", "");
+        if (lastTrigger) {
+          lastTrigger.focus();
+          lastTrigger = null;
+        }
+      }
+
+      cards.forEach(function (card) {
+        card.addEventListener("click", function () {
+          openLightbox(card);
+        });
+      });
+
+      closeBtn.addEventListener("click", closeLightbox);
+
+      lightbox.addEventListener("click", function (event) {
+        if (event.target === lightbox || event.target === lightboxStage) {
+          closeLightbox();
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && lightbox.classList.contains("is-open")) {
+          closeLightbox();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

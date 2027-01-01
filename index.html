@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Ảnh của Tom</title>
+  <style>
+    :root {
+      --forest-deep: #0b1612;
+      --forest-base: #10201a;
+      --forest-soft: #172b23;
+      --forest-card: rgba(255, 255, 255, 0.03);
+      --line: rgba(232, 238, 230, 0.13);
+      --line-strong: rgba(214, 226, 211, 0.28);
+      --ink: #eef2ea;
+      --ink-soft: #b8c4b8;
+      --ink-muted: #8c9c8e;
+      --moss: #a8c2a0;
+      --moss-bright: #c5dab9;
+      --moss-ink: #0e1c16;
+      --focus: #cfe3c4;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--forest-deep);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 90% 55% at 50% -10%, rgba(58, 96, 74, 0.34), transparent 65%),
+        radial-gradient(ellipse 70% 45% at 90% 55%, rgba(36, 68, 52, 0.28), transparent 70%),
+        linear-gradient(180deg, var(--forest-base) 0%, var(--forest-deep) 48%, #0a1410 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding-left: max(20px, env(safe-area-inset-left));
+      padding-right: max(20px, env(safe-area-inset-right));
+    }
+
+    /* Thanh điều hướng tối giản */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 22, 18, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.08rem;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-links a {
+      font-size: 0.92rem;
+      color: var(--ink-soft);
+      padding: 8px 0;
+      position: relative;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 4px;
+      height: 1px;
+      background: var(--moss);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.25s var(--ease);
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--ink);
+      outline: none;
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a:focus-visible::after {
+      transform: scaleX(1);
+    }
+
+    /* 1. Phần mở đầu (Hero) */
+    .hero {
+      padding: clamp(56px, 9vw, 112px) 0 clamp(44px, 7vw, 84px);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: clamp(28px, 5vw, 64px);
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin: 0 0 18px;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--moss);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.4rem, 5.8vw, 4.4rem);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .hero-copy {
+      margin: 22px 0 0;
+      max-width: 44ch;
+      font-size: clamp(1rem, 1.6vw, 1.12rem);
+      color: var(--ink-soft);
+    }
+
+    .hero-actions {
+      margin-top: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-primary,
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 24px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      transition: transform 0.2s var(--ease), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--moss-bright);
+      color: var(--moss-ink);
+      border: 1px solid var(--moss-bright);
+    }
+
+    .btn-primary:hover {
+      background: #dcead3;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--moss);
+    }
+
+    .btn-primary:focus-visible,
+    .btn-ghost:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .hero-visual {
+      margin: 0;
+    }
+
+    .hero-photo-btn {
+      display: block;
+      width: 100%;
+      padding: 0;
+      margin: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .hero-photo-frame {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      background: rgba(7, 15, 12, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: clamp(8px, 1.5vw, 14px);
+    }
+
+    .hero-photo-frame img {
+      display: block;
+      width: 100%;
+      max-height: 76vh;
+      height: auto;
+      object-fit: contain;
+      object-position: center;
+      transition: transform 0.6s var(--ease);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .hero-photo-btn:hover .hero-photo-frame img {
+        transform: scale(1.02);
+      }
+    }
+
+    .hero-photo-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 4px;
+    }
+
+    /* Đường phân tách tiết chế */
+    .divider {
+      border: 0;
+      height: 1px;
+      margin: 0;
+      background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
+    }
+
+    /* 2. Gallery nổi bật */
+    .gallery-section {
+      padding: clamp(56px, 8vw, 96px) 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: clamp(28px, 4vw, 44px);
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.75rem, 3.6vw, 2.55rem);
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .section-note {
+      margin: 0;
+      max-width: 38ch;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    /* Nhịp biên tập bất đối xứng nhưng thoáng, không đóng hộp slide */
+    .editorial-gallery {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: clamp(16px, 2.4vw, 28px);
+      align-items: start;
+    }
+
+    .photo-tile {
+      display: block;
+      width: 100%;
+      padding: 0;
+      margin: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .js-reveal .photo-tile {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+    }
+
+    .js-reveal .photo-tile.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .photo-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: rgba(7, 15, 12, 0.56);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: clamp(6px, 1.2vw, 12px);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .photo-stage img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      transition: transform 0.5s var(--ease);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .photo-tile:hover .photo-stage {
+        background: rgba(20, 38, 31, 0.72);
+        border-color: var(--line-strong);
+      }
+
+      .photo-tile:hover .photo-stage img {
+        transform: scale(1.018);
+      }
+    }
+
+    .photo-tile:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 4px;
+    }
+
+    .tile-index {
+      display: block;
+      margin-top: 10px;
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+    }
+
+    .tile-1 {
+      grid-column: span 7;
+    }
+
+    .tile-2 {
+      grid-column: span 5;
+      margin-top: 28px;
+    }
+
+    .tile-3 {
+      grid-column: span 4;
+    }
+
+    .tile-4 {
+      grid-column: span 8;
+    }
+
+    .tile-5 {
+      grid-column: span 6;
+    }
+
+    .tile-6 {
+      grid-column: span 6;
+      margin-top: 24px;
+    }
+
+    .tile-7 {
+      grid-column: span 5;
+    }
+
+    .tile-8 {
+      grid-column: span 7;
+      margin-top: 28px;
+    }
+
+    .tile-9 {
+      grid-column: span 6;
+      margin-top: 20px;
+    }
+
+    .tile-10 {
+      grid-column: span 6;
+    }
+
+    /* 3. Phần câu chuyện */
+    .story-section {
+      padding: clamp(56px, 8vw, 100px) 0;
+    }
+
+    .story-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+      gap: clamp(24px, 5vw, 72px);
+      align-items: start;
+      padding: clamp(28px, 4vw, 48px) 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .story-heading h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+      font-weight: 400;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+
+    .story-body p {
+      margin: 0 0 18px;
+      max-width: 60ch;
+      color: var(--ink-soft);
+      font-size: 1.02rem;
+    }
+
+    .story-body p:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .story-cta {
+      margin-top: 28px;
+    }
+
+    /* Chân trang */
+    footer {
+      padding: 28px 0 max(36px, env(safe-area-inset-bottom));
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .back-top {
+      color: var(--ink-soft);
+      padding: 8px 0;
+    }
+
+    .back-top:hover {
+      color: var(--ink);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(14px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+      background: rgba(6, 12, 10, 0.94);
+    }
+
+    .lightbox.is-open {
+      display: flex;
+    }
+
+    .lightbox-panel {
+      width: 100%;
+      max-width: 1120px;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lightbox-counter {
+      font-size: 0.88rem;
+      letter-spacing: 0.12em;
+      color: var(--ink-soft);
+    }
+
+    .lightbox-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lb-btn {
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: rgba(16, 32, 26, 0.92);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .lb-btn:hover {
+      background: rgba(34, 62, 49, 0.95);
+      border-color: var(--moss);
+    }
+
+    .lb-btn-close {
+      background: var(--moss-bright);
+      color: var(--moss-ink);
+      border-color: var(--moss-bright);
+    }
+
+    .lb-btn-close:hover {
+      background: #dcead3;
+    }
+
+    .lb-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .lightbox-stage {
+      width: 100%;
+      height: calc(100vh - 118px);
+      height: calc(100dvh - 118px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .lightbox-stage img {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      background: #070f0c;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-copy {
+        max-width: 56ch;
+      }
+
+      .tile-1,
+      .tile-2,
+      .tile-3,
+      .tile-4,
+      .tile-5,
+      .tile-6,
+      .tile-7,
+      .tile-8,
+      .tile-9,
+      .tile-10 {
+        grid-column: span 6;
+        margin-top: 0;
+      }
+
+      .story-layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .wrap {
+        padding-left: max(10px, env(safe-area-inset-left));
+        padding-right: max(10px, env(safe-area-inset-right));
+      }
+
+      .nav-links {
+        gap: 14px;
+      }
+
+      .nav-links a {
+        font-size: 0.95rem;
+        color: #dce5db;
+      }
+
+      .eyebrow {
+        font-size: 0.88rem;
+        color: var(--moss-bright);
+      }
+
+      .hero-copy,
+      .story-body p {
+        font-size: 1.06rem;
+        color: #dde5dc;
+      }
+
+      .section-note {
+        font-size: 1.02rem;
+        color: #d6dfd5;
+      }
+
+      .hero-photo-frame,
+      .photo-stage {
+        aspect-ratio: auto;
+        padding: 0;
+      }
+
+      .hero-photo-frame img,
+      .photo-stage img {
+        width: 100%;
+        height: auto;
+        max-height: none;
+      }
+
+      .editorial-gallery {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .tile-1,
+      .tile-2,
+      .tile-3,
+      .tile-4,
+      .tile-5,
+      .tile-6,
+      .tile-7,
+      .tile-8,
+      .tile-9,
+      .tile-10 {
+        grid-column: span 1;
+        margin-top: 0;
+      }
+
+      .tile-index {
+        font-size: 0.9rem;
+        color: #d6dfd5;
+      }
+
+      footer {
+        font-size: 0.96rem;
+        color: #d6dfd5;
+      }
+
+      .back-top {
+        color: var(--ink);
+      }
+
+      .lightbox-counter {
+        font-size: 0.96rem;
+        color: #e4ebe3;
+      }
+
+      .lb-btn {
+        padding: 0 12px;
+        font-size: 0.88rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .js-reveal .photo-tile {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+
+      .photo-stage img,
+      .hero-photo-frame img,
+      .btn-primary,
+      .btn-ghost,
+      .lb-btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top">Ảnh của Tom</a>
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a href="#gallery">Bộ ảnh</a>
+        <a href="#story">Câu chuyện</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Giới thiệu -->
+    <section class="hero" aria-label="Giới thiệu">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Bộ sưu tập ảnh</p>
+          <h1>Ảnh của Tom</h1>
+          <p class="hero-copy">
+            Một không gian tĩnh lặng để xem lại mười khung hình nguyên vẹn, giữ đúng tỉ lệ gốc và không bị chi phối bởi trang trí thừa.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#gallery">Xem bộ ảnh</a>
+            <a class="btn-ghost" href="#story">Đọc câu chuyện</a>
+          </div>
+        </div>
+
+        <figure class="hero-visual">
+          <button type="button" class="hero-photo-btn js-open-lightbox" data-index="0" aria-label="Mở ảnh 1 ở chế độ phóng to">
+            <span class="hero-photo-frame">
+              <img src="anh/anh-01.jpg" alt="" loading="eager">
+            </span>
+          </button>
+        </figure>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- Gallery nổi bật -->
+    <section class="gallery-section" id="gallery" aria-labelledby="galleryHeading">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="galleryHeading">Bộ ảnh nổi bật</h2>
+          <p class="section-note">Chạm hoặc bấm vào bất kỳ ảnh nào để xem lớn trọn khung hình.</p>
+        </div>
+
+        <div class="editorial-gallery">
+          <button type="button" class="photo-tile tile-1 js-open-lightbox" data-index="0" aria-label="Mở ảnh 1 ở chế độ phóng to">
+            <span class="photo-stage">
+              <img src="anh/anh-01.jpg" alt="" loading="lazy">
+            </span>
+            <span class="tile-index">01 / 10</span>
+          </button>
+
+          <button type="button" class="photo-tile tile-2 js-open-lightbox" data-index="1" aria-label="Mở ảnh 2 ở chế độ phóng to">
+            <span class="photo-stage">
+              <img src="anh/anh-02.jpg" alt="" loading="lazy">
+            </span>
+            <span class="tile-index">02 / 10</span>
+          </button>
+
+          <button type="button" class="photo-tile tile-3 js-open-lightbox" data-index="2" aria-label="Mở ảnh 3 ở chế độ phóng to">
+            <span class="photo-stage">
+              <img src="anh/anh-03.jpg" alt="" loading="lazy">
+            </span>
+            <span class="tile-index">03 / 10</span>
+          </button>
+
+          <button type="button" class="photo-tile tile-4 js-open-lightbox" data-index="3" aria-label="Mở ảnh 4 ở chế độ phóng to">
+            <span class="photo-stage">
+              <img src="anh/anh-04.jpg" alt="" loading="lazy">
+            </span>
+            <span class="tile-index">04 / 10</span>
+          </button>
+
+          <button type="button" class="photo-tile tile-5 js-open-lightbox" data-index="4" aria-label="Mở ảnh 5 ở chế độ phóng to">
+            <span class="photo-stage">
+              <img src="anh/anh-05.jpg" alt="" loading="lazy">
+            </span>
+            <span class="tile-index">05 / 10</span>
+          </button>
+
+          <button type="button" class="photo-tile tile-6 js-open-lightbox" data-index="5" aria-label="Mở ảnh 6 ở chế độ phóng to">
+            <span class="photo-stage">
+              <img src="anh/anh-06.jpg" alt="" loading="lazy">
+            </span>
+            <span class="tile-index">06 / 10</span>
+          </button>
+
+          <button type="button" class="photo-tile tile-7 js-open-lightbox" data-index="6" aria-label="Mở ảnh 7 ở chế độ phóng to">
+            <span class="photo-stage">
+              <img src="anh/anh-07.jpg" alt="" loading="lazy">
+            </span>
+            <span class="tile-index">07 / 10</span>
+          </button>
+
+          <button type="button" class="photo-tile tile-8 js-open-lightbox" data-index="7" aria-label="Mở ảnh 8 ở chế độ phóng to">
+            <span class="photo-stage">
+              <img src="anh/anh-08.jpg" alt="" loading="lazy">
+            </span>
+            <span class="tile-index">08 / 10</span>
+          </button>
+
+          <button type="button" class="photo-tile tile-9 js-open-lightbox" data-index="8" aria-label="Mở ảnh 9 ở chế độ phóng to">
+            <span class="photo-stage">
+              <img src="anh/anh-09.jpg" alt="" loading="lazy">
+            </span>
+            <span class="tile-index">09 / 10</span>
+          </button>
+
+          <button type="button" class="photo-tile tile-10 js-open-lightbox" data-index="9" aria-label="Mở ảnh 10 ở chế độ phóng to">
+            <span class="photo-stage">
+              <img src="anh/anh-10.jpg" alt="" loading="lazy">
+            </span>
+            <span class="tile-index">10 / 10</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Câu chuyện -->
+    <section class="story-section" id="story" aria-labelledby="storyHeading">
+      <div class="wrap">
+        <div class="story-layout">
+          <div class="story-heading">
+            <p class="eyebrow">Câu chuyện</p>
+            <h2 id="storyHeading">Giữ nguyên khoảnh khắc, tiết chế mọi chi tiết.</h2>
+          </div>
+
+          <div class="story-body">
+            <p>
+              Trang này được sắp xếp như một cuốn sách ảnh yên tĩnh trên nền xanh rừng tối, nhường toàn bộ sự chú ý cho ánh sáng và đường nét của từng bức ảnh.
+            </p>
+            <p>
+              Mọi khung hình đều giữ nguyên tỉ lệ gốc khi xem nhỏ lẫn khi phóng to, không cắt xén và không thêm chú thích tự đặt. Phần câu chuyện ở đây sẵn sàng để Tom thay bằng vài dòng chia sẻ của riêng mình khi muốn.
+            </p>
+            <div class="story-cta">
+              <a class="btn-ghost" href="#gallery">Quay lại bộ ảnh</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>Ảnh của Tom</span>
+      <a class="back-top" href="#top">Lên đầu trang ↑</a>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to" aria-hidden="true">
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <span class="lightbox-counter" id="lightboxCounter">01 / 10</span>
+        <div class="lightbox-controls">
+          <button type="button" class="lb-btn" id="prevBtn" aria-label="Ảnh trước">←</button>
+          <button type="button" class="lb-btn" id="nextBtn" aria-label="Ảnh sau">→</button>
+          <button type="button" class="lb-btn lb-btn-close" id="closeBtn" aria-label="Đóng">Đóng ×</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightboxStage">
+        <img id="lightboxImg" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const photos = [
+        "anh/anh-01.jpg",
+        "anh/anh-02.jpg",
+        "anh/anh-03.jpg",
+        "anh/anh-04.jpg",
+        "anh/anh-05.jpg",
+        "anh/anh-06.jpg",
+        "anh/anh-07.jpg",
+        "anh/anh-08.jpg",
+        "anh/anh-09.jpg",
+        "anh/anh-10.jpg"
+      ];
+
+      const tiles = document.querySelectorAll(".photo-tile");
+      const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (!reduceMotion && "IntersectionObserver" in window) {
+        document.documentElement.classList.add("js-reveal");
+        const observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: "0px 0px -30px 0px" });
+
+        tiles.forEach(function (tile) {
+          observer.observe(tile);
+        });
+      } else {
+        tiles.forEach(function (tile) {
+          tile.classList.add("is-visible");
+        });
+      }
+
+      const triggers = document.querySelectorAll(".js-open-lightbox");
+      const lightbox = document.getElementById("lightbox");
+      const lightboxStage = document.getElementById("lightboxStage");
+      const lightboxImg = document.getElementById("lightboxImg");
+      const lightboxCounter = document.getElementById("lightboxCounter");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const closeBtn = document.getElementById("closeBtn");
+
+      let currentIndex = 0;
+      let lastTrigger = null;
+
+      function formatCounter(index) {
+        const current = String(index + 1).padStart(2, "0");
+        const total = String(photos.length).padStart(2, "0");
+        return current + " / " + total;
+      }
+
+      function showPhoto(index) {
+        currentIndex = (index + photos.length) % photos.length;
+        lightboxImg.setAttribute("src", photos[currentIndex]);
+        lightboxCounter.textContent = formatCounter(currentIndex);
+      }
+
+      function openLightbox(index, triggerEl) {
+        lastTrigger = triggerEl || null;
+        showPhoto(index);
+        lightbox.classList.add("is-open");
+        lightbox.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
+        closeBtn.focus();
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove("is-open");
+        lightbox.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-open");
+        lightboxImg.setAttribute("src", "");
+        if (lastTrigger) {
+          lastTrigger.focus();
+          lastTrigger = null;
+        }
+      }
+
+      triggers.forEach(function (el) {
+        el.addEventListener("click", function () {
+          const idx = Number(el.getAttribute("data-index"));
+          openLightbox(Number.isNaN(idx) ? 0 : idx, el);
+        });
+      });
+
+      prevBtn.addEventListener("click", function () {
+        showPhoto(currentIndex - 1);
+      });
+
+      nextBtn.addEventListener("click", function () {
+        showPhoto(currentIndex + 1);
+      });
+
+      closeBtn.addEventListener("click", closeLightbox);
+
+      lightbox.addEventListener("click", function (event) {
+        if (event.target === lightbox || event.target === lightboxStage) {
+          closeLightbox();
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!lightbox.classList.contains("is-open")) return;
+        if (event.key === "Escape") {
+          closeLightbox();
+        } else if (event.key === "ArrowLeft") {
+          showPhoto(currentIndex - 1);
+        } else if (event.key === "ArrowRight") {
+          showPhoto(currentIndex + 1);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
